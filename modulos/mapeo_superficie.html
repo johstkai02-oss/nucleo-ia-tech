@@ -112,7 +112,7 @@ function actualizarStats(){
   area=Math.abs(area)/2;
   const h=+humIn.value||62, t=+tempIn.value||26.5;
   const eq = (h>75 && t>25) ? "⚠️ Riesgo Saturación/Hongos" : (h<45 ? "💧 Déficit Hídrico (Riego)" : "✅ Equilibrio Óptimo");
-  stats.innerHTML=`📐 Área: <b>${area.toFixed(1)} m²</b> (${(area/10000).toFixed(4)} ha) | Z: <b>${pos.z.toFixed(1)} m</b> | ⚖️ <b>${eq}</b> (${h}% / ${t}°C)`;
+  stats.innerHTML=`📐 Área: <b>${area.toFixed(1)} m²</b> (${(area/10000).toFixed(4)} ha) | Z: <b>${((pos.z>0?pos.z:(origen?origen.alt:295)).toFixed(1))} m</b> | ⚖️ <b>${eq}</b> (${h}% / ${t}°C)`;
 }
 
 async function iniciarSensores(){
@@ -135,19 +135,19 @@ async function iniciarSensores(){
     if(Math.hypot(gx-pos.x,gy-pos.y)>=0.85 && p.coords.accuracy<=15){
       pos.x=pos.x*0.6+gx*0.4; pos.y=pos.y*0.6+gy*0.4; traza.push({x:pos.x,y:pos.y});
     }
-    hud.innerHTML=`🛰️ ${origen.lat.toFixed(5)}, ${origen.lon.toFixed(5)} | Z: <b>${pos.z.toFixed(1)}m</b> | 🧭 <b>${Math.round(rumboDeg)}° ${cardinal(rumboDeg)}</b>`;
+    hud.innerHTML=`🛰️ ${origen.lat.toFixed(5)}, ${origen.lon.toFixed(5)} | Z: <b>${((pos.z>0?pos.z:(origen?origen.alt:295)).toFixed(1))}m</b> | 🧭 <b>${Math.round(rumboDeg)}° ${cardinal(rumboDeg)}</b>`;
     dibujar(); actualizarStats();
   },()=>{},{enableHighAccuracy:true,maximumAge:0});
 }
 function avanzarInercial(m){
   const rad=rumboDeg*Math.PI/180;
   pos.x+=Math.sin(rad)*m; pos.y+=Math.cos(rad)*m; traza.push({x:pos.x,y:pos.y});
-  hud.innerHTML=`🧭 Paso 1m | ΔX: <b>${pos.x.toFixed(1)}m</b> ΔY: <b>${pos.y.toFixed(1)}m</b> | Z: <b>${pos.z.toFixed(1)}m</b> | <b>${Math.round(rumboDeg)}° ${cardinal(rumboDeg)}</b>`;
+  hud.innerHTML=`🧭 Paso 1m | ΔX: <b>${pos.x.toFixed(1)}m</b> ΔY: <b>${pos.y.toFixed(1)}m</b> | Z: <b>${((pos.z>0?pos.z:(origen?origen.alt:295)).toFixed(1))}m</b> | <b>${Math.round(rumboDeg)}° ${cardinal(rumboDeg)}</b>`;
   dibujar();
 }
 function simularPaso(){ rumboDeg=(rumboDeg+28)%360; avanzarInercial(1.0); }
 function marcarPunto(){
-  const pt={x:+pos.x.toFixed(2), y:+pos.y.toFixed(2), z:+pos.z.toFixed(1), hum:+humIn.value||62, temp:+tempIn.value||26.5};
+  const pt={x:+pos.x.toFixed(2), y:+pos.y.toFixed(2), z:+((pos.z>0?pos.z:(origen?origen.alt:295)).toFixed(1)), hum:+humIn.value||62, temp:+tempIn.value||26.5};
   if(capa.value==='lote') lotes.push(pt);
   else if(capa.value==='ruta') rutas.push(pt);
   else estaciones.push(pt);
