@@ -61,3 +61,11 @@ void loop() {
     agregarPaquete("RADIO_LORA", "PAGO+SENSOR", msg);
   }
 }
+
+// Control automatico de Rele de Riego/Fertirrigacion (Pin GPIO 25, auto-apagado 10 min)
+unsigned long finRiegoMs = 0;
+void controlarReleRiego(bool encender, int minutos) {
+  pinMode(25, OUTPUT);
+  digitalWrite(25, encender ? HIGH : LOW);
+  finRiegoMs = encender ? millis() + ((unsigned long)minutos * 60000UL) : 0;
+}

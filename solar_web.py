@@ -32,7 +32,8 @@ def render_solar(path):
     ☀️ Panel Solar: <b>{d['v_panel']} V</b><br>
     ⚡ Cargas No Esenciales: <b>{d['cargas']}</b></div>
     <div class="c"><b>💧 Automatización de Riego (ESP32)</b><div class="g" style="margin-top:8px">
-    <a href="/solar?riego=on&vb={vb}&vp={vp}" style="background:#059669">💦 Activar Riego</a>
+    <a href="/solar?riego=on&vb={vb}&vp={vp}" style="background:#059669">💦 Activar Riego (10m)</a>
+    <a href="/solar?riego=fertActivar Riego</a>vb={vb}Activar Riego</a>vp={vp}" style="background:#0d9488">🧪 Fertirrigar (10m)</a>
     <a href="/solar?riego=off&vb={vb}&vp={vp}" style="background:#dc2626">🛑 Detener Riego</a>
     </div></div>
     <div class="c"><b>🧪 Probar Escenarios (Noche / Nublado / Sol)</b>

@@ -1,4 +1,5 @@
 import os, sqlite3, re
+from accion_riego import activar_riego_auto
 
 def evaluar_sensores():
     temp, hum, nodo = None, None, "Local"
@@ -28,7 +29,7 @@ def evaluar_sensores():
     if hum > 85:
         avisos.append("🍄 Humedad alta (>85%): riesgo de hongos en cacao/cultivos; ventilar y revisar sellos de cajas ESP32.")
     elif hum < 55:
-        avisos.append("🏜️ Humedad baja (<55%): programar riego ligero en vivero amazónico.")
+        avisos.append("🏜️ Humedad baja (<55%): " + activar_riego_auto(10))
     if 22 <= temp <= 30 and 60 <= hum <= 85:
         avisos.append("✅ Microclima amazónico óptimo para cultivos y operación electrónica.")
     return avisos
