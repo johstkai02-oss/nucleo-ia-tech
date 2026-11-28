@@ -1,0 +1,28 @@
+Nueva Loja, 27 de noviembre de 2026
+Oficio Nro. NUC-AGRO-2026-001
+
+Señor(a):
+[Nombre de la Autoridad / Presidente de Asociación / Director Técnico]
+[Nombre de la Institución, GAD o Cooperativa]
+Presente.-
+
+Asunto: Presentación y solicitud de demostración técnica del sistema autónomo sin internet "Núcleo Central IA & AgroTech".
+
+De mi consideración:
+
+Por medio de la presente, pongo a su consideración el ecosistema tecnológico "Núcleo Central IA & AgroTech", una Estación Base Autónoma diseñada para operar 100% sin conexión a internet ni cobertura celular en fincas, cooperativas y zonas rurales de la Amazonía ecuatoriana.
+
+Capacidades operativas incluidas:
+1. Diagnóstico Visual de Cultivos (Edge AI Offline): Detección temprana de plagas en cacao, café y plátano sin gastar datos móviles.
+2. Trazabilidad y Comercio Justo (Pasaporte QR Cifrado & Caja Comunal AgroPay): Certificación de origen, secado, precio justo y gestión financiera rural sin bancos.
+3. Red Malla Comunitaria y Emergencia (LoRa 915 MHz): Comunicación corta y telemetría para fincas aisladas, brigadas y transporte fluvial.
+4. Automatización de Riego y Microrredes Solares: Control automático de electroválvulas por humedad y gestión inteligente de baterías solares.
+
+Solicito comedidamente una demostración técnica en vivo de 15 minutos con nuestro Maletín Demo Portátil para mostrar su funcionamiento directo ante su equipo.
+
+Atentamente,
+
+Johstkai
+Desarrollador & Especialista en Sistemas Autónomos y AgroTech
+Correo: johstkai02@gmail.com
+Nueva Loja - Sucumbíos, Ecuador
