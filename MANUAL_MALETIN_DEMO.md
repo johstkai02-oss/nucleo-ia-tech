@@ -14,3 +14,4 @@
 3. **Edge AI Cultivos:** Fotografiar hoja y diagnosticar plaga sin datos.
 4. **Microrred Solar & Riego:** Simular noche/nublado y activar relé de riego 10 min.
 5. **Pasaporte QR & AgroPay:** Verificar certificado de comercio justo y saldo de socio.
+- **Material Impreso:** 3-4 copias de `/folleto` en PDF + 1 etiqueta QR adhesiva impresa desde `/trazabilidad` pegada en funda de cacao/café de muestra.

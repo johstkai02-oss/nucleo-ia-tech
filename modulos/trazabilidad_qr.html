@@ -8,7 +8,7 @@ body{font-family:system-ui;background:#0f172a;color:#fff;padding:15px;max-width:
 input,select,button{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}
 button{background:#059669;border:none;font-weight:bold;cursor:pointer}
 #qrBox{background:#fff;padding:12px;border-radius:10px;display:inline-block;margin-top:10px}
-</style></head><body><h2>🏷️ Pasaporte QR: Comercio Justo Offline</h2>
+@media print{body{background:#fff;color:#000}.c{display:none}#etiquetaPrint{display:block !important;border:2px dashed #000;padding:16px;text-align:center;max-width:320px;margin:auto;font-family:sans-serif}a[href="/"]{display:none !important}}</style></head><body><h2>🏷️ Pasaporte QR: Comercio Justo Offline</h2>
 
 <div class="c"><b>1. Generar Certificado de Lote / Saco</b>
 <select id="prod">
@@ -24,7 +24,7 @@ button{background:#059669;border:none;font-weight:bold;cursor:pointer}
 <input id="precio" type="number" step="0.01" placeholder="Precio pagado al productor ($ USD)">
 <button onclick="generarQR()">🔐 Generar Pasaporte QR Cifrado</button>
 <div style="text-align:center"><div id="qrBox" style="display:none"></div></div>
-<p id="tokenTxt" style="font-size:11px;word-break:break-all;color:#38bdf8"></p></div>
+<div id="etiquetaPrint" style="display:none;margin-top:10px;background:#fff;color:#000;padding:12px;border-radius:8px"><h3 style="margin:0 0 4px">🍫 CERTIFICACIÓN COMERCIO JUSTO</h3><div id="etiquetaInfo" style="font-size:12px;margin-bottom:8px"></div><div id="qrPrint"></div><small style="display:block;margin-top:6px">Escanea en Núcleo IA (100% Offline)</small></div><button onclick="prepararEtiqueta()" style="background:#d97706;margin-top:8px">🖨️ Imprimir Etiqueta para Funda/Saco</button><p id="tokenTxt" style="font-size:11px;word-break:break-all;color:#38bdf8"></p></div>
 <div class="c"><b>2. Verificar Pasaporte QR (Auditoría Offline)</b>
 <input id="qrInput" placeholder="Pega aquí el código cifrado AGROQR-...">
 <button onclick="verificarQR()" style="background:#0284c7">✅ Verificar Autenticidad y Comercio Justo</button>
