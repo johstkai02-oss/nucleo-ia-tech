@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapeo GPS + Sensores (~1m)</title><style>
+body{font-family:system-ui;background:#090d16;color:#fff;margin:0;padding:12px;max-width:520px;margin:auto}
+.c{background:#1e293b;padding:12px;border-radius:12px;margin-bottom:10px;border:1px solid #334155;font-size:13px}
+canvas{width:100%;height:320px;background:#020617;border-radius:12px;border:1px solid #0284c7;display:block}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+button,a{padding:11px;border-radius:10px;border:none;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;text-align:center;text-decoration:none;display:block}
+</style></head><body>
+<h3 style="margin:4px 0 8px">🧭 Mapeador de Superficies (GPS + Sensores 1m)</h3>
+<div class="c" id="hud">🛰️ Listo para triangular cuadrante y fusionar sensores inerciales.</div>
+<canvas id="radar" width="400" height="320"></canvas>
+<div class="c" id="stats">📐 Vértices: <b>0</b> | Perímetro: <b>0.0 m</b> | Área: <b>0.0 m²</b></div>
+<div class="g">
+  <button onclick="iniciarSensores()" style="background:#059669">📡 Iniciar Triangulación</button>
+  <button onclick="marcarVertice()" style="background:#0284c7">📍 Fijar Vértice (1m)</button>
+  <button onclick="simularPaso()" style="background:#7c3aed">👣 Paso Inercial (+1m)</button>
+  <button onclick="exportarGeoJSON()" style="background:#d97706">💾 Exportar GeoJSON</button>
+</div>
+<a href="../index.html" style="background:#334155;margin-top:8px">⬅️ Volver al Inicio</a>
+<script>
+const cv=document.getElementById('radar'), ctx=cv.getContext('2d');
+let origen=null, pos={x:0,y:0}, rumbo=0, vertices=[], traza=[{x:0,y:0}], ultimoPaso=0;
+
+function dibujar(){
+  ctx.clearRect(0,0,400,320);
+  const esc=18, cx=200, cy=160;
+  ctx.strokeStyle='#1e293b'; ctx.lineWidth=1;
+  for(let i=-12;i<=12;i++){
+    ctx.beginPath(); ctx.moveTo(cx+i*esc,0); ctx.lineTo(cx+i*esc,320); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,cy+i*esc); ctx.lineTo(400,cy+i*esc); ctx.stroke();
+  }
+  ctx.strokeStyle='#334155';
+  ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,320); ctx.moveTo(0,cy); ctx.lineTo(400,cy); ctx.stroke();
+
+  if(vertices.length>1){
+    ctx.fillStyle='rgba(16,185,129,0.22)'; ctx.strokeStyle='#10b981'; ctx.lineWidth=2;
+    ctx.beginPath();
+    vertices.forEach((v,i)=> i?ctx.lineTo(cx+v.x*esc,cy-v.y*esc):ctx.moveTo(cx+v.x*esc,cy-v.y*esc));
+    if(vertices.length>2) ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.strokeStyle='#38bdf8'; ctx.lineWidth=1.5; ctx.beginPath();
+  traza.forEach((p,i)=> i?ctx.lineTo(cx+p.x*esc,cy-p.y*esc):ctx.moveTo(cx+p.x*esc,cy-p.y*esc));
+  ctx.stroke();
+
+  vertices.forEach((v,i)=>{
+    ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(cx+v.x*esc,cy-v.y*esc,4,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle='#f43f5e'; ctx.beginPath(); ctx.arc(cx+pos.x*esc,cy-pos.y*esc,5,0,Math.PI*2); ctx.fill();
+}
+
+function actualizarStats(){
+  let per=0, area=0, n=vertices.length;
+  for(let i=0;i<n;i++){
+    let j=(i+1)%n;
+    if(n>1 && (i<n-1 || n>2)) per+=Math.hypot(vertices[j].x-vertices[i].x, vertices[j].y-vertices[i].y);
+    if(n>2) area+=(vertices[i].x*vertices[j].y - vertices[j].x*vertices[i].y);
+  }
+  area=Math.abs(area)/2;
+  stats.innerHTML=`📐 Vértices: <b>${n}</b> | Perímetro: <b>${per.toFixed(1)} m</b> | Área: <b>${area.toFixed(1)} m²</b> (${(area/10000).toFixed(4)} ha)`;
+}
+
+async function iniciarSensores(){
+  if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+    try{ await DeviceMotionEvent.requestPermission(); }catch(e){}
+  }
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{ await DeviceOrientationEvent.requestPermission(); }catch(e){}
+  }
+  window.addEventListener('deviceorientation', e=>{ if(e.alpha!==null) rumbo=(360-e.alpha)*Math.PI/180; });
+  window.addEventListener('devicemotion', e=>{
+    let a=e.accelerationIncludingGravity; if(!a) return;
+    let mag=Math.hypot(a.x||0,a.y||0,a.z||0);
+    if(mag>11.8 && Date.now()-ultimoPaso>650){ ultimoPaso=Date.now(); avanzarInercial(0.75); }
+  });
+  navigator.geolocation.watchPosition(p=>{
+    if(!origen) origen={lat:p.coords.latitude, lon:p.coords.longitude};
+    let gx=(p.coords.longitude-origen.lon)*111320*Math.cos(origen.lat*Math.PI/180);
+    let gy=(p.coords.latitude-origen.lat)*110540;
+    pos.x=pos.x*0.7+gx*0.3; pos.y=pos.y*0.7+gy*0.3;
+    traza.push({...pos});
+    hud.innerHTML=`🛰️ Base: ${origen.lat.toFixed(5)}, ${origen.lon.toFixed(5)} | ΔX: <b>${pos.x.toFixed(2)}m</b> ΔY: <b>${pos.y.toFixed(2)}m</b> (±${Math.round(p.coords.accuracy)}m)`;
+    dibujar();
+  },()=>{},{enableHighAccuracy:true,maximumAge:0});
+}
+
+function avanzarInercial(m){
+  pos.x+=Math.sin(rumbo)*m; pos.y+=Math.cos(rumbo)*m;
+  traza.push({...pos});
+  hud.innerHTML=`🧭 Fusión Inercial Activa | ΔX: <b>${pos.x.toFixed(2)}m</b> ΔY: <b>${pos.y.toFixed(2)}m</b> | Rumbo: <b>${Math.round(rumbo*180/Math.PI)}°</b>`;
+  dibujar();
+}
+function simularPaso(){ rumbo+=0.45; avanzarInercial(1.0); }
+function marcarVertice(){ vertices.push({x:+pos.x.toFixed(2), y:+pos.y.toFixed(2)}); dibujar(); actualizarStats(); }
+function exportarGeoJSON(){
+  const b=origen||{lat:-1.49956,lon:-78.06181};
+  const coords=vertices.map(v=>[+(b.lon+v.x/(111320*Math.cos(b.lat*Math.PI/180))).toFixed(7), +(b.lat+v.y/110540).toFixed(7)]);
+  const geo=JSON.stringify({type:"Feature",properties:{cuadricula:"1m",vertices:vertices.length},geometry:{type:"Polygon",coordinates:[coords]}},null,2);  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([geo],{type:'application/json'}));
+  a.download='superficie_triangulada.geojson'; a.click();
+}
+dibujar();
+</script></body></html>
