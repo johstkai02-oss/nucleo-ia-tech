@@ -22,7 +22,7 @@ select,input{background:#0f172a;border:1px solid #334155}
   <input id="ampIn" type="number" value="1.45" step="0.05" title="Amperaje (A)">
 </div>
 <div class="visor">
-  <video id="cam" autoplay playsinline muted></video>
+  <video id="cam" autoplay playsinline muted style="pointer-events:none"></video>
   <canvas id="escena3d" width="400" height="310"></canvas>
 </div>
 <div class="c" id="tele">⚡ Energía: <b>12.8V · 1.45A (18.6W)</b> | 🌡️ Atmósfera: <b>26°C · 65% HR</b> | 🧲 EM: <b>42.0 µT</b></div>
@@ -76,7 +76,7 @@ function render3D(){
     ctx.strokeStyle='#fff'; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.fillText(`${o.etiqueta} (${o.w}W)`,s.px+9,s.py+3);
   });
-  requestAnimationFrame(render3D);
+  setTimeout(()=>requestAnimationFrame(render3D), 45);
 }
 render3D();
 </script>
