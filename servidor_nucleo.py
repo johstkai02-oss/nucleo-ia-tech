@@ -4,12 +4,19 @@ from inteligencia import diagnosticar
 from reporte_diario import generar
 from pwa import MANIFEST, ICONO_SVG
 from rutas import MODULOS
+from malla_web import render_malla
 from exportador import ultimo_respaldo, enlaces_envio
 
 BOTON_FLOTANTE = b"""<a href="/" style="position:fixed;top:12px;right:12px;z-index:2147483647;background:#0284c7;color:#fff;padding:8px 14px;border-radius:20px;font-family:system-ui;font-size:13px;font-weight:bold;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.4);border:1px solid #38bdf8">N\xc3\xbacleo</a>"""
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/malla"):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(render_malla(self.path).encode("utf-8"))
+            return
         if self.path == "/manifest.json":
             self.send_response(200)
             self.send_header("Content-Type", "application/manifest+json; charset=utf-8")
@@ -74,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
         <div class="c"><b>Diagnóstico:</b><ul>{alertas}</ul>
         <p>LoRa: <b>{d['pagos_lora']}</b> (${d['usd_pendiente']}) | Ventas: <b>{d['ventas']}</b></p></div>
         <div class="c"><b>🚀 Ecosistemas</b><div class="g" style="margin-top:8px">
+        <a href="/malla" style="background:#0d9488">🌐 Red Malla LoRa</a>
         <a href="/campo" style="background:#0284c7">🛰️ Centro Campo Pro</a>
         <a href="/fabrica" style="background:#2563eb">🏭 Fábrica Servicios</a>
         <a href="/robotica" style="background:#7c3aed">🤖 Robótica ESP32</a>
