@@ -16,3 +16,4 @@ boveda_pin.py
 *.db
 datos_campo_privados/
 boveda_pin.py
+leer_boveda.py
