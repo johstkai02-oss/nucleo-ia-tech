@@ -1,5 +1,5 @@
 import os, sqlite3, json
-from reglas_agro import evaluar_sensores
+from reglas_agro import evaluar_sensores, evaluar_energia
 
 def diagnosticar():
     res = {"pagos_lora": 0, "usd_pendiente": 0.0, "ventas": 0, "alertas": []}
@@ -18,6 +18,7 @@ def diagnosticar():
         with open("/root/fabrica_servicios_es/contabilidad.csv", "r", errors="ignore") as f:
             res["ventas"] = max(0, len([l for l in f if l.strip()]) - 1)
     res["alertas"].extend(evaluar_sensores())
+    res["alertas"].extend(evaluar_energia())
     return res
 
 if __name__ == "__main__":
