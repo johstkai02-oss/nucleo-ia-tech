@@ -1,4 +1,4 @@
-import os, sqlite3, time, urllib.request, json
+import os, sqlite3, time, urllib.request, urllib.parse, json
 
 DB = "/root/nucleo_ia_tech/malla_comunitaria.db"
 
@@ -62,3 +62,15 @@ def estado_malla():
     ult = conn.execute("SELECT ts, nodo, tipo, payload, estado FROM paquetes ORDER BY id DESC LIMIT 5").fetchall()
     conn.close()
     return {"pendientes": p, "sincronizados": s, "ultimos": ult, "online": hay_internet()}
+
+def enviar_chat_lora(canal, mensaje, ip="http://192.168.4"):
+    msg_limpio = mensaje.strip()[:120]
+    if not msg_limpio:
+        return "⚠️ Escribe un mensaje primero"
+    guardar_paquete(canal, "CHAT_LORA", msg_limpio)
+    try:
+        q = urllib.parse.urlencode({"nodo": canal, "tipo": "CHAT_LORA", "data": msg_limpio})
+        with urllib.request.urlopen(f"{ip}?{q}", timeout=2):
+            return f"📡 Transmitido por radio LoRa a [{canal}]"
+    except Exception:
+        return f"💾 Guardado en cola local para [{canal}] (ESP32 fuera de alcance)"
