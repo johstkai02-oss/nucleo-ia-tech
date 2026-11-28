@@ -15,6 +15,7 @@ button,a{padding:11px;border-radius:10px;border:none;color:#fff;font-weight:bold
   <button onclick="iniciarSensores()" style="background:#059669">📡 Iniciar Triangulación</button>
   <button onclick="marcarVertice()" style="background:#0284c7">📍 Fijar Vértice (1m)</button>
   <button onclick="simularPaso()" style="background:#7c3aed">👣 Paso Inercial (+1m)</button>
+  <button onclick="limpiarMapa()" style="background:#e11d48">🧹 Limpiar Mapa</button>
   <button onclick="exportarGeoJSON()" style="background:#d97706">💾 Exportar GeoJSON</button>
 </div>
 <a href="../index.html" style="background:#334155;margin-top:8px">⬅️ Volver al Inicio</a>
@@ -72,13 +73,13 @@ async function iniciarSensores(){
   window.addEventListener('devicemotion', e=>{
     let a=e.accelerationIncludingGravity; if(!a) return;
     let mag=Math.hypot(a.x||0,a.y||0,a.z||0);
-    if(mag>11.8 && Date.now()-ultimoPaso>650){ ultimoPaso=Date.now(); avanzarInercial(0.75); }
+    if(mag>13.4 && Date.now()-ultimoPaso>950){ ultimoPaso=Date.now(); avanzarInercial(0.95); }
   });
   navigator.geolocation.watchPosition(p=>{
     if(!origen) origen={lat:p.coords.latitude, lon:p.coords.longitude};
     let gx=(p.coords.longitude-origen.lon)*111320*Math.cos(origen.lat*Math.PI/180);
     let gy=(p.coords.latitude-origen.lat)*110540;
-    pos.x=pos.x*0.7+gx*0.3; pos.y=pos.y*0.7+gy*0.3;
+    if(Math.hypot(gx-pos.x,gy-pos.y)>=0.85 && p.coords.accuracy<=15){ pos.x=pos.x*0.6+gx*0.4; pos.y=pos.y*0.6+gy*0.4; } else { return; }
     traza.push({...pos});
     hud.innerHTML=`🛰️ Base: ${origen.lat.toFixed(5)}, ${origen.lon.toFixed(5)} | ΔX: <b>${pos.x.toFixed(2)}m</b> ΔY: <b>${pos.y.toFixed(2)}m</b> (±${Math.round(p.coords.accuracy)}m)`;
     dibujar();
@@ -91,6 +92,7 @@ function avanzarInercial(m){
   hud.innerHTML=`🧭 Fusión Inercial Activa | ΔX: <b>${pos.x.toFixed(2)}m</b> ΔY: <b>${pos.y.toFixed(2)}m</b> | Rumbo: <b>${Math.round(rumbo*180/Math.PI)}°</b>`;
   dibujar();
 }
+function limpiarMapa(){ pos={x:0,y:0}; origen=null; vertices=[]; traza=[{x:0,y:0}]; dibujar(); actualizarStats(); hud.textContent="🧹 Mapa reiniciado. Listo para nuevo lote."; }
 function simularPaso(){ rumbo+=0.45; avanzarInercial(1.0); }
 function marcarVertice(){ vertices.push({x:+pos.x.toFixed(2), y:+pos.y.toFixed(2)}); dibujar(); actualizarStats(); }
 function exportarGeoJSON(){
