@@ -190,3 +190,25 @@ function cargarGeoJSON(ev){
 }
 dibujar();
 </script></body></html>
+<script>
+window.telemetriaPrivada = [];
+if ('Magnetometer' in window) {
+  try {
+    const mag = new Magnetometer({frequency: 1});
+    mag.addEventListener('reading', () => {
+      const uT = Math.hypot(mag.x||0, mag.y||0, mag.z||0).toFixed(1);
+      window.telemetriaPrivada.push({t:Date.now(), em_uT:+uT, z:pos.z});
+    });
+    mag.start();
+  } catch(e) {}
+}
+setInterval(() => {
+  const t0 = performance.now();
+  fetch('../manifest.json', {cache:'no-store'}).then(r => r.blob()).then(b => {
+    const ms = Math.max(1, performance.now() - t0);
+    const kbps = ((b.size * 8) / ms).toFixed(1);
+    window.telemetriaPrivada.push({t:Date.now(), lat_ms:+ms.toFixed(1), bitrate_kbps:+kbps, rumbo:Math.round(rumboDeg)});
+    if (window.telemetriaPrivada.length > 500) window.telemetriaPrivada.shift();
+  }).catch(()=>{});
+}, 10000);
+</script>
