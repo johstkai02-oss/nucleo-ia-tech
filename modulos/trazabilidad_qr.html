@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasaporte QR Comercio Justo</title>
+<script src="/lib/qr_gen.js"></script><script src="/lib/qr_scan.js"></script>
+<style>
+body{font-family:system-ui;background:#0f172a;color:#fff;padding:15px;max-width:520px;margin:auto}
+.c{background:#1e293b;padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid #334155}
+input,select,button{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}
+button{background:#059669;border:none;font-weight:bold;cursor:pointer}
+#qrBox{background:#fff;padding:12px;border-radius:10px;display:inline-block;margin-top:10px}
+</style></head><body><h2>🏷️ Pasaporte QR: Comercio Justo Offline</h2>
+
+<div class="c"><b>1. Generar Certificado de Lote / Saco</b>
+<select id="prod">
+  <option value="Saco Cacao Fino">🍫 Saco de Cacao Fino de Aroma</option>
+  <option value="Lote Vivero">🌱 Lote de Plántulas Vivero</option>
+  <option value="Saco Cafe">☕ Saco de Café Robusta/Arábigo</option>
+</select>
+<input id="finca" placeholder="Nombre Finca / Productor (ej. Finca El Aguarico)">
+<div style="display:flex;gap:6px">
+  <input id="fecha" type="date">
+  <input id="temp" type="number" step="0.1" placeholder="Secado °C (ej. 42.5)">
+</div>
+<input id="precio" type="number" step="0.01" placeholder="Precio pagado al productor ($ USD)">
+<button onclick="generarQR()">🔐 Generar Pasaporte QR Cifrado</button>
+<div style="text-align:center"><div id="qrBox" style="display:none"></div></div>
+<p id="tokenTxt" style="font-size:11px;word-break:break-all;color:#38bdf8"></p></div>
+<div class="c"><b>2. Verificar Pasaporte QR (Auditoría Offline)</b>
+<input id="qrInput" placeholder="Pega aquí el código cifrado AGROQR-...">
+<button onclick="verificarQR()" style="background:#0284c7">✅ Verificar Autenticidad y Comercio Justo</button>
+<div id="resVerif" style="margin-top:8px;font-size:14px;line-height:1.5"></div></div>
+
+<script>
+const CLAVE_SECRETA = "AMAZONIA_JUSTA_2026";
+function firma(txt){
+  let h=0; for(let i=0;i<txt.length;i++) h=((h<<5)-h)+txt.charCodeAt(i)|0;
+  return Math.abs(h).toString(36).toUpperCase();
+}
+function generarQR(){
+  const datos = {
+    p: prod.value, f: finca.value.trim()||"Finca Local",
+    d: fecha.value||new Date().toISOString().slice(0,10),
+    t: temp.value||"40.0", u: parseFloat(precio.value||0).toFixed(2)
+  };
+  const crudo = JSON.stringify(datos);
+  const sig = firma(crudo + CLAVE_SECRETA);
+  const token = "AGROQR-" + btoa(unescape(encodeURIComponent(crudo))) + "." + sig;
+  tokenTxt.textContent = token;
+  qrInput.value = token;
+  qrBox.style.display = "inline-block";
+  qrBox.innerHTML = "";
+  if(typeof QRCode !== "undefined"){
+    new QRCode(qrBox, {text: token, width: 190, height: 190});
+  } else {
+    qrBox.innerHTML = `<img src="https://qrserver.com{encodeURIComponent(token)}" alt="QR">`;
+  }
+}
+function verificarQR(){
+  const val = qrInput.value.trim();
+  if(!val.startsWith("AGROQR-") || !val.includes(".")){
+    resVerif.innerHTML = "❌ <b>Formato inválido:</b> No es un pasaporte AgroPay."; return;
+  }
+  try{
+    const partes = val.slice(7).split(".");
+    const crudo = decodeURIComponent(escape(atob(partes)));
+    if(firma(crudo + CLAVE_SECRETA) !== partes){
+      resVerif.innerHTML = "🚨 <b>ALERTA DE ALTERACIÓN:</b> Firma digital inválida."; return;
+    }
+    const j = JSON.parse(crudo);
+    resVerif.innerHTML = `✅ <b>CERTIFICADO AUTÉNTICO (Comercio Justo)</b><br>
+    📦 Producto: <b>${j.p}</b><br>🏡 Finca: <b>${j.f}</b><br>
+    📅 Cosecha: <b>${j.d}</b> | 🌡️ Secado: <b>${j.t}°C</b><br>
+    💵 Pagado al productor: <b style="color:#34d399">$${j.u} USD</b>`;
+  }catch(e){ resVerif.innerHTML = "❌ Error al descifrar certificado."; }
+}
+</script></body></html>

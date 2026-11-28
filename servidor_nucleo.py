@@ -23,6 +23,15 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(MANIFEST.encode("utf-8"))
             return
+        if self.path in ["/lib/qr_gen.js", "/lib/qr_scan.js"]:
+            p = "/root/nucleo_ia_tech" + self.path
+            if os.path.exists(p):
+                with open(p, "rb") as f:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/javascript")
+                    self.end_headers()
+                    self.wfile.write(f.read())
+                return
         if self.path == "/icon.svg":
             self.send_response(200)
             self.send_header("Content-Type", "image/svg+xml")
@@ -81,6 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         <div class="c"><b>Diagnóstico:</b><ul>{alertas}</ul>
         <p>LoRa: <b>{d['pagos_lora']}</b> (${d['usd_pendiente']}) | Ventas: <b>{d['ventas']}</b></p></div>
         <div class="c"><b>🚀 Ecosistemas</b><div class="g" style="margin-top:8px">
+        <a href="/trazabilidad" style="background:#059669">🏷️ Pasaporte QR</a>
         <a href="/edge_ai" style="background:#16a34a">🌿 Edge AI Cultivos</a>
         <a href="/malla" style="background:#0d9488">🌐 Red Malla LoRa</a>
         <a href="/campo" style="background:#0284c7">🛰️ Centro Campo Pro</a>
