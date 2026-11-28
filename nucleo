@@ -1,0 +1,6 @@
+#!/bin/sh
+pkill -f servidor_nucleo.py 2>/dev/null
+python3 /root/nucleo_ia_tech/reporte_diario.py
+/root/nucleo_ia_tech/compresor.sh
+python3 /root/nucleo_ia_tech/servidor_nucleo.py &
+echo "✅ Todo actualizado, respaldado y activo -> http://localhost:8090"
