@@ -7,3 +7,4 @@ reportes/*.txt
 *.db
 .DS_Store
 config_privada.json
+kit_cliente.json

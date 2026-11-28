@@ -7,6 +7,7 @@ from rutas import MODULOS
 from malla_web import render_malla
 from solar_web import render_solar
 from exportador import ultimo_respaldo, enlaces_envio
+from licencia_kit import info_kit
 
 BOTON_FLOTANTE = b"""<a href="/" style="position:fixed;top:12px;right:12px;z-index:2147483647;background:#0284c7;color:#fff;padding:8px 14px;border-radius:20px;font-family:system-ui;font-size:13px;font-weight:bold;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.4);border:1px solid #38bdf8">N\xc3\xbacleo</a>"""
 
