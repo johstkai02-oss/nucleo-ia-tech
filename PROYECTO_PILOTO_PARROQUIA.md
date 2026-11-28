@@ -14,3 +14,7 @@ Dotar a 5 recintos rurales sin cobertura celular de una red autónoma alimentada
 - **Semana 2:** Montaje en 5 recintos y centros de acopio.
 - **Semana 3:** Simulacro de alerta fluvial y pruebas de trazabilidad QR.
 - **Semana 4:** Capacitación comunitaria y entrega formal.
+
+## 4. Cumplimiento Regulatorio (ARCOTEL)
+- Red LoRa opera en banda libre ISM AU915 (902-928 MHz) respetando límites de potencia ARCOTEL (≤ 1W).
+- Frecuencias institucionales VHF/UHF operan estrictamente bajo las autorizaciones vigentes de cada entidad.
