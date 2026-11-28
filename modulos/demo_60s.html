@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo 60s Modo Avión</title><style>
+body{margin:0;background:#0f172a;color:#fff;font-family:system-ui;display:flex;flex-direction:column;height:100vh}
+#barra{background:#0284c7;padding:10px 14px;font-size:13px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+#progreso{height:4px;background:#34d399;width:0%;transition:width 1s linear}
+iframe{flex:1;border:none;width:100%}
+</style></head><body>
+<div id="barra"><span id="paso">🎬 1/4: Edge AI Cultivos (Modo Avión)</span><span id="reloj">60s</span></div>
+<div id="progreso"></div>
+<iframe id="visor" src="/edge_ai"></iframe>
+<script>
+const pasos=[
+  {t:0, url:"/edge_ai", txt:"🎬 1/4 (0-15s): Edge AI Plagas Offline — Toca foto de hoja/cacao"},
+  {t:15, url:"/trazabilidad", txt:"🏷️ 2/4 (15-30s): Pasaporte QR & Caja Comunal AgroPay"},
+  {t:30, url:"/malla", txt:"📻 3/4 (30-45s): Chat LoRa 915 MHz & Alerta Fluvial sin señal"},
+  {t:45, url:"/solar?vb=12.1&vp=1.2", txt:"☀️ 4/4 (45-60s): Microrred Solar & Riego Automático 10m"}
+];
+let seg=0;
+setInterval(()=>{
+  seg++;
+  if(seg<=60){
+    reloj.textContent=(60-seg)+"s";
+    progreso.style.width=(seg/60*100)+"%";
+    const p=pasos.find(x=>x.t===seg);
+    if(p){ paso.textContent=p.txt; visor.src=p.url; }
+  } else {
+    paso.textContent="✅ Demo de 60s completada — Detén la grabación de pantalla";
+  }
+},1000);
+</script></body></html>
