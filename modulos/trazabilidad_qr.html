@@ -73,4 +73,53 @@ function verificarQR(){
     💵 Pagado al productor: <b style="color:#34d399">$${j.u} USD</b>`;
   }catch(e){ resVerif.innerHTML = "❌ Error al descifrar certificado."; }
 }
+</script>
+
+<div class="c"><b>3. Billetera Comunal & Microcréditos (AgroPay Offline)</b>
+<input id="socio" placeholder="Nombre del Socio (ej. María Guamán - Socio #04)">
+<div style="display:flex;gap:6px">
+  <select id="tipoMov">
+    <option value="ABONO">💵 Abono por Entrega Cosecha (+)</option>
+    <option value="CREDITO">🏦 Desembolso Microcrédito (-)</option>
+    <option value="PAGO_CUOTA">✅ Pago Cuota Microcrédito (+)</option>
+  </select>
+  <input id="montoMov" type="number" step="0.01" placeholder="Monto $">
+</div>
+<button onclick="registrarMov()" style="background:#7c3aed">✍️ Registrar y Firmar Entrega con QR</button>
+<div id="saldosBox" style="margin-top:10px;font-size:13px"></div>
+</div>
+<script>
+let caja = JSON.parse(localStorage.getItem('caja_comunal_agropay') || '{}');
+function renderCaja(){
+  let html = "<b>📊 Estado de Socios (Caja Comunal):</b><br>";
+  let socios = Object.keys(caja);
+  if(!socios.length) html += "<small>Sin movimientos registrados aún.</small>";
+  socios.forEach(s => {
+    let st = caja[s];
+    html += `<div style="padding:6px 0;border-bottom:1px solid #334155">
+      👤 <b>${s}</b> | Saldo Ahorro: <b style="color:#34d399">$${st.saldo.toFixed(2)}</b> | Deuda Crédito: <b style="color:#fbbf24">$${st.credito.toFixed(2)}</b>
+    </div>`;
+  });
+  saldosBox.innerHTML = html;
+}
+function registrarMov(){
+  let s = socio.value.trim(), t = tipoMov.value, m = parseFloat(montoMov.value)||0;
+  if(!s || m<=0) return;
+  if(!caja[s]) caja[s] = {saldo: 0, credito: 0};
+  if(t === "ABONO") caja[s].saldo += m;
+  else if(t === "CREDITO") caja[s].credito += m;
+  else if(t === "PAGO_CUOTA") caja[s].credito = Math.max(0, caja[s].credito - m);
+  localStorage.setItem('caja_comunal_agropay', JSON.stringify(caja));
+  renderCaja();
+
+  const recibo = {p: "RECIBO_" + t, f: s, d: new Date().toISOString().slice(0,10), t: "Saldo:$" + caja[s].saldo.toFixed(2), u: m.toFixed(2)};
+  const crudo = JSON.stringify(recibo);
+  const token = "AGROQR-" + btoa(unescape(encodeURIComponent(crudo))) + "." + firma(crudo + CLAVE_SECRETA);
+  tokenTxt.textContent = "COMPROBANTE COMUNAL FIRMADO: " + token;
+  qrInput.value = token;
+  qrBox.style.display = "inline-block"; qrBox.innerHTML = "";
+  if(typeof QRCode !== "undefined") new QRCode(qrBox, {text: token, width: 190, height: 190});
+  montoMov.value = "";
+}
+renderCaja();
 </script></body></html>
