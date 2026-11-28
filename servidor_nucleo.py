@@ -5,12 +5,19 @@ from reporte_diario import generar
 from pwa import MANIFEST, ICONO_SVG
 from rutas import MODULOS
 from malla_web import render_malla
+from solar_web import render_solar
 from exportador import ultimo_respaldo, enlaces_envio
 
 BOTON_FLOTANTE = b"""<a href="/" style="position:fixed;top:12px;right:12px;z-index:2147483647;background:#0284c7;color:#fff;padding:8px 14px;border-radius:20px;font-family:system-ui;font-size:13px;font-weight:bold;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.4);border:1px solid #38bdf8">N\xc3\xbacleo</a>"""
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/solar"):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(render_solar(self.path).encode("utf-8"))
+            return
         if self.path.startswith("/malla"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -90,6 +97,7 @@ class Handler(BaseHTTPRequestHandler):
         <div class="c"><b>Diagnóstico:</b><ul>{alertas}</ul>
         <p>LoRa: <b>{d['pagos_lora']}</b> (${d['usd_pendiente']}) | Ventas: <b>{d['ventas']}</b></p></div>
         <div class="c"><b>🚀 Ecosistemas</b><div class="g" style="margin-top:8px">
+        <a href="/solar" style="background:#d97706">☀️ Microrred Solar</a>
         <a href="/trazabilidad" style="background:#059669">🏷️ Pasaporte QR</a>
         <a href="/edge_ai" style="background:#16a34a">🌿 Edge AI Cultivos</a>
         <a href="/malla" style="background:#0d9488">🌐 Red Malla LoRa</a>
