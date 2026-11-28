@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge AI Cultivos</title><style>
+body{font-family:system-ui;background:#0f172a;color:#fff;padding:15px;max-width:520px;margin:auto}
+.c{background:#1e293b;padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid #334155}
+input,select,button{width:100%;padding:11px;margin-top:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}
+button{background:#16a34a;border:none;font-weight:bold;cursor:pointer}
+canvas{width:100%;border-radius:10px;margin-top:8px;border:1px solid #334155}
+</style></head><body><h2>🌿 Edge AI: Diagnóstico Visual Offline</h2>
+
+<div class="c"><b>1. Selecciona Cultivo y Captura Muestra</b>
+<select id="cultivo">
+  <option value="Cacao">🍫 Cacao (Moniliasis / Escoba de Bruja)</option>
+  <option value="Café">☕ Café (Roya / Ojo de Gallo)</option>
+  <option value="Plátano">🍌 Plátano / Yuca (Sigatoka / Clorosis)</option>
+</select>
+<input type="file" id="camInput" accept="image/*" capture="environment" onchange="cargarFoto(event)">
+<div style="display:flex;gap:6px;margin-top:6px">
+  <input id="espUrl" value="http://192.168.4" placeholder="URL Foto ESP32-CAM">
+  <button onclick="cargarESP()" style="width:45%;background:#7c3aed">📷 ESP32</button>
+</div>
+<canvas id="cv"></canvas></div>
+
+<div class="c"><b>2. Resultado del Análisis Espectral (Sin Internet)</b>
+<div id="salida" style="margin-top:8px;font-size:14px;line-height:1.5">Toma una foto de la hoja o mazorca para analizar.</div></div>
+<script>
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+function cargarFoto(e){
+  const f=e.target.files[0]; if(!f)return;
+  const img=new Image();
+  img.onload=()=>{procesar(img);};
+  img.src=URL.createObjectURL(f);
+}
+function cargarESP(){
+  const img=new Image(); img.crossOrigin="Anonymous";
+  img.onload=()=>{procesar(img);};
+  img.onerror=()=>{salida.innerHTML="⚠️ No se pudo conectar a la ESP32-CAM en WiFi local.";};
+  img.src=espUrl.value+"?t="+Date.now();
+}
+function procesar(img){
+  const w=200, h=Math.round(img.height*(200/img.width));
+  cv.width=w; cv.height=h; ctx.drawImage(img,0,0,w,h);
+  const d=ctx.getImageData(0,0,w,h).data;
+  let verde=0, cafe=0, blanco=0, amarillo=0, tot=w*h;
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i], g=d[i+1], b=d[i+2];
+    if(g>r*1.08 && g>b*1.12 && g>45) verde++;
+    else if(r>175 && g>175 && b>175) blanco++;
+    else if(r>135 && g>115 && b<95) amarillo++;
+    else if(r>55 && r>g*1.2 && g>b && r<165) cafe++;
+  }
+  let pV=(verde/tot*100).toFixed(1), pB=(blanco/tot*100).toFixed(1), pC=(cafe/tot*100).toFixed(1), pA=(amarillo/tot*100).toFixed(1);
+  let diag="✅ <b>Tejido Sano:</b> Buena actividad clorofílica.", rec="Mantener monitoreo semanal.";
+  if(pB>14){
+    diag="🚨 <b>Alerta Moniliasis / Micelio Blanco ("+pB+"%):</b> Posible esporulación temprana en "+cultivo.value+".";
+    rec="Cortar y enterrar mazorcas/hojas afectadas sin sacudir esporas; ventilar sombra.";
+  } else if(pC>22){
+    diag="⚠️ <b>Alerta Escoba de Bruja / Necrosis ("+pC+"%):</b> Tejido marrón seco detectado.";
+    rec="Realizar poda sanitaria 20 cm debajo del brote seco y desinfectar herramienta.";
+  } else if(pA>18){
+    diag="🟡 <b>Alerta Roya / Clorosis Temprana ("+pA+"%):</b> Pérdida de clorofila.";
+    rec="Revisar envés de hojas por pústulas naranjas y reforzar nutrición foliar.";
+  }
+  salida.innerHTML=`${diag}<br><br>📊 <b>Espectro:</b> 🟢 Sano ${pV}% | 🟤 Necrosis ${pC}% | ⚪ Micelio ${pB}% | 🟡 Clorosis ${pA}%<br>🛠️ <b>Acción:</b> ${rec}`;
+}
+</script></body></html>

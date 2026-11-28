@@ -1,4 +1,5 @@
 MODULOS = {
+    "/edge_ai": "/root/nucleo_ia_tech/modulos/edge_agro_ai.html",
     "/campo": "/root/nucleo_ia_tech/modulos/campo_pro.html",
     "/fabrica": "/root/fabrica_servicios_es/app_servicios.html",
     "/robotica": "/root/fabrica_servicios_es/robotica/panel_robot.html",

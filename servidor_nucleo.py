@@ -81,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
         <div class="c"><b>Diagnóstico:</b><ul>{alertas}</ul>
         <p>LoRa: <b>{d['pagos_lora']}</b> (${d['usd_pendiente']}) | Ventas: <b>{d['ventas']}</b></p></div>
         <div class="c"><b>🚀 Ecosistemas</b><div class="g" style="margin-top:8px">
+        <a href="/edge_ai" style="background:#16a34a">🌿 Edge AI Cultivos</a>
         <a href="/malla" style="background:#0d9488">🌐 Red Malla LoRa</a>
         <a href="/campo" style="background:#0284c7">🛰️ Centro Campo Pro</a>
         <a href="/fabrica" style="background:#2563eb">🏭 Fábrica Servicios</a>
