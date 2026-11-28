@@ -114,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         <a href="/radar" style="background:#ea580c">✈️ Radar ADS-B 1090</a>
         </div></div>
         <div class="c"><b>📤 Exportar & Enviar</b><div class="g" style="margin-top:8px">
+        <a href="/gemelo_3d" style="background:#7c3aed">🌌 Gemelo 3D & Visión</a>
         <a href="/mapeo_gps" style="background:#0284c7">🧭 Estación Topográfica 3D (1m)</a>
         <a href="/piloto15" style="background:#0d9488">📋 Piloto 15 Días</a>
         <a href="/simulador_video" style="background:#9333ea">▶️ Video Demo Auto</a>

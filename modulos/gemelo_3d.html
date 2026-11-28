@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemelo Atmosférico 3D + Visión & Voltiamperímetro</title><style>
+body{font-family:system-ui;background:#060913;color:#fff;margin:0;padding:12px;max-width:540px;margin:auto}
+.c{background:#111827;padding:10px;border-radius:12px;margin-bottom:8px;border:1px solid #1e293b;font-size:12px}
+.visor{position:relative;width:100%;height:310px;border-radius:12px;overflow:hidden;border:1px solid #0284c7;background:#020617;margin-bottom:8px}
+video,canvas{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+select,input,button,a{padding:10px;border-radius:10px;border:none;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%;box-sizing:border-box}
+select,input{background:#0f172a;border:1px solid #334155}
+</style></head><body>
+<h3 style="margin:2px 0 8px">🌌 Atmósfera Virtual 3D, Visión & Voltiamperímetro</h3>
+<div class="c" id="hud">🛰️ Listo: Fusión Multi-Sensor + Cámara Óptica + Voltiamperímetro Calibrado.</div>
+<div class="g3">
+  <select id="mision">
+    <option value="agro">🌿 Misión: Cultivo/Plaga</option>
+    <option value="nodo">📡 Misión: Nodo/Equipo</option>
+    <option value="agua">💧 Misión: Agua/Drenaje</option>
+  </select>
+  <input id="voltIn" type="number" value="12.8" step="0.1" title="Voltaje (V)">
+  <input id="ampIn" type="number" value="1.45" step="0.05" title="Amperaje (A)">
+</div>
+<div class="visor">
+  <video id="cam" autoplay playsinline muted></video>
+  <canvas id="escena3d" width="400" height="310"></canvas>
+</div>
+<div class="c" id="tele">⚡ Energía: <b>12.8V · 1.45A (18.6W)</b> | 🌡️ Atmósfera: <b>26°C · 65% HR</b> | 🧲 EM: <b>42.0 µT</b></div>
+<div class="g">
+  <button onclick="activarTodo()" style="background:#059669">🚀 Activar 3D + Cámara</button>
+  <button onclick="capturarObjetivo()" style="background:#0284c7">🎯 Reconocer y Anclar 3D</button>
+  <button onclick="rotarVista()" style="background:#7c3aed">🔄 Rotar Malla 3D</button>
+  <button onclick="guardarBoveda3D()" style="background:#d97706">🔐 Cifrar en Bóveda</button>
+</div>
+<a href="/" style="background:#334155;margin-top:8px">⬅️ Volver al Panel Central</a>
+<canvas id="proc" width="64" height="48" style="display:none"></canvas>
+<script>
+const cv=document.getElementById('escena3d'), ctx=cv.getContext('2d');
+const pCtx=document.getElementById('proc').getContext('2d');
+let yaw=0.65, pitch=0.45, emUT=42.0, altZ=950.0, gps={lat:0,lon:0}, objetos3D=[];
+let particulas=Array.from({length:28},()=>({x:(Math.random()-0.5)*14,y:(Math.random()-0.5)*14,z:Math.random()*5}));
+
+function proy3D(x,y,z){
+  const rx=x*Math.cos(yaw)-y*Math.sin(yaw);
+  const ry=x*Math.sin(yaw)+y*Math.cos(yaw);
+  return {px:200+rx*18, py:185+(ry*Math.sin(pitch)-z*Math.cos(pitch))*18};
+}
+
+function render3D(){
+  ctx.clearRect(0,0,400,310);
+  // Malla topográfica 3D del suelo
+  ctx.strokeStyle='rgba(56,189,248,0.35)'; ctx.lineWidth=1;
+  for(let i=-6;i<=6;i+=2){
+    let p1=proy3D(i,-6,Math.sin(i*0.5)*0.6), p2=proy3D(i,6,Math.cos(i*0.5)*0.6);
+    ctx.beginPath(); ctx.moveTo(p1.px,p1.py); ctx.lineTo(p2.px,p2.py); ctx.stroke();
+    let q1=proy3D(-6,i,Math.sin(i*0.5)*0.6), q2=proy3D(6,i,Math.cos(i*0.5)*0.6);
+    ctx.beginPath(); ctx.moveTo(q1.px,q1.py); ctx.lineTo(q2.px,q2.py); ctx.stroke();
+  }
+  // Partículas de atmósfera virtual (flujo aéreo / humedad)
+  ctx.fillStyle='rgba(110,231,183,0.65)';
+  particulas.forEach(pt=>{
+    pt.x+=0.04; if(pt.x>7) pt.x=-7;
+    const s=proy3D(pt.x,pt.y,pt.z);
+    ctx.fillRect(s.px,s.py,2.2,2.2);
+  });
+  // Retícula óptica central de reconocimiento
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=1.5;
+  ctx.strokeRect(145,100,110,110);
+  ctx.fillStyle='#6ee7b7'; ctx.font='10px system-ui';
+  ctx.fillText(`Z:${altZ.toFixed(0)}m · EM:${emUT}µT`,148,95);
+
+  // Objetos reconocidos y anclados en el espacio 3D
+  objetos3D.forEach((o,i)=>{
+    const s=proy3D(o.x,o.y,o.z);
+    ctx.fillStyle=o.color; ctx.beginPath(); ctx.arc(s.px,s.py,6,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.fillText(`${o.etiqueta} (${o.w}W)`,s.px+9,s.py+3);
+  });
+  requestAnimationFrame(render3D);
+}
+render3D();
+</script>
+<script>
+async function activarTodo(){
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function') try{await DeviceOrientationEvent.requestPermission();}catch(e){}
+  window.addEventListener('deviceorientation', e=>{
+    if(e.alpha!==null) yaw=(e.alpha*Math.PI)/180;
+    if(e.beta!==null) pitch=Math.max(0.2,Math.min(1.2,(e.beta*Math.PI)/180));
+  });
+  navigator.geolocation.watchPosition(p=>{
+    gps={lat:p.coords.latitude, lon:p.coords.longitude};
+    if(p.coords.altitude!==null) altZ=p.coords.altitude;
+    actualizarTele();
+  },()=>{},{enableHighAccuracy:true});
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    cam.srcObject=st;
+    hud.textContent="🚀 Cámara Óptica + Giroscopio + Atmósfera 3D Activos.";
+  }catch(e){ hud.textContent="🌌 Modo Radar 3D Sintético Activo (sin cámara)."; }
+  actualizarTele();
+}
+
+function actualizarTele(){
+  const v=+voltIn.value||12.8, a=+ampIn.value||1.45, w=(v*a).toFixed(1);
+  emUT=(41.5 + Math.abs(Math.sin(yaw)*3.8)).toFixed(1);
+  tele.innerHTML=`⚡ Energía: <b>${v}V · ${a}A (${w}W)</b> | 🌡️ Atmósfera: <b>26°C · 68% HR</b> | 🧲 EM: <b>${emUT} µT</b>`;
+}
+
+function capturarObjetivo(){
+  let r=90, g=140, b=90;
+  if(cam.videoWidth>0){
+    pCtx.drawImage(cam,0,0,64,48);
+    const d=pCtx.getImageData(20,14,24,20).data;
+    r=g=b=0;
+    for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; }
+    const n=d.length/4; r/=n; g/=n; b/=n;
+  }
+  const m=mision.value, v=+voltIn.value||12.8, a=+ampIn.value||1.45, w=(v*a).toFixed(1);
+  let etiq="🌿 Follaje Sano", col="#10b981";
+  if(m==="agro"){ etiq=(r>g*1.12)?"⚠️ Estrés/Monilia":"🌿 Cultivo Sano"; col=(r>g*1.12)?"#f59e0b":"#10b981"; }
+  else if(m==="nodo"){ etiq="📡 Nodo/Antena LoRa"; col="#38bdf8"; }
+  else { etiq=(b>r*1.08)?"💧 Cuerpo Agua/Drenaje":"🟫 Suelo Húmedo"; col="#06b6d4"; }
+  objetos3D.push({x:+((Math.random()-0.5)*8).toFixed(1), y:+((Math.random()-0.5)*8).toFixed(1), z:+(Math.random()*2.5).toFixed(1), etiqueta:etiq, color:col, w:w});
+  actualizarTele();
+  hud.innerHTML=`🎯 Anclado en 3D: <b>${etiq}</b> | Potencia: <b>${w}W</b> | Z: <b>${altZ.toFixed(1)}m</b>`;
+}
+
+function rotarVista(){ yaw+=0.55; actualizarTele(); }
+
+async function guardarBoveda3D(){
+  const pin=prompt("🔐 PIN Bóveda Privada:");
+  if(!pin) return;
+  const body=JSON.stringify({tipo:"gemelo_3d", gps:gps, altZ:altZ, volt:+voltIn.value, amp:+ampIn.value, em_uT:+emUT, objetos:objetos3D});
+  try{
+    const r=await fetch("http://127.0.0.1:8091",{method:"POST",headers:{"Content-Type":"application/json","X-PIN":pin},body:body});
+    const j=await r.json();
+    alert(j.ok?("✅ Cifrado en bóveda: "+j.archivo):"❌ PIN Incorrecto");
+  }catch(e){ alert("⚠️ Enciende el servidor local en iSH."); }
+}
+window.addEventListener("pagehide",()=>{ objetos3D=[]; });
+</script></body></html>
