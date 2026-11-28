@@ -212,3 +212,22 @@ setInterval(() => {
   }).catch(()=>{});
 }, 10000);
 </script>
+<div style="text-align:right;margin-top:8px">
+  <span onclick="descargarConPin()" style="color:#475569;font-size:11px;cursor:pointer;user-select:none">🔒 v3.1</span>
+</div>
+<script>
+async function descargarConPin(){
+  const pin = prompt("🔐 Ingrese PIN de Autorización:");
+  if(!pin) return;
+  const payload = JSON.stringify({fecha:new Date().toISOString(), origen:origen, lotes:lotes, rutas:rutas, estaciones:estaciones, telemetria:window.telemetriaPrivada||[]}, null, 2);
+  try{
+    const r = await fetch("http://127.0.0.1:8091", {method:"POST", headers:{"Content-Type":"application/json","X-PIN":pin}, body:payload});
+    const res = await r.json();
+    if(!res.ok){ alert("❌ PIN Incorrecto. Acceso denegado."); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+    a.download = res.archivo; a.click();
+    alert("✅ Autorizado. Guardado en bóveda local (" + res.archivo + ") y descargado.");
+  }catch(e){ alert("⚠️ Conecta primero el servidor local (localhost:8090) para validar PIN."); }
+}
+</script>
