@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba Piloto 15 Días</title><style>
+body{font-family:system-ui;background:#0f172a;color:#fff;padding:15px;max-width:560px;margin:auto}
+.c{background:#1e293b;padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid #334155}
+input,select,textarea,button{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}
+button{background:#0284c7;border:none;font-weight:bold;cursor:pointer}
+.ev{background:#0f172a;padding:10px;border-radius:10px;margin-top:8px;border:1px solid #334155;font-size:13px}
+.ev img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:6px}
+@media print{
+  body{background:#fff;color:#000}
+  .c{background:#fff;border:1px solid #ccc;color:#000}
+  .no-print,a[href="/"]{display:none !important}
+  .ev{background:#f8fafc;color:#000;border:1px solid #cbd5e1}
+}
+</style></head><body><h2>📋 Prueba Piloto Real (15 Días en Campo)</h2>
+
+<div class="c no-print"><b>1. Datos de la Instalación Piloto</b>
+<input id="lugar" placeholder="Lugar (ej. Finca El Aguarico / Taller Nueva Loja)">
+<div style="display:flex;gap:6px">
+  <select id="diaNum"><option value="Día 1">Día 1 (Instalación)</option><option value="Día 5">Día 5 (Monitoreo)</option><option value="Día 10">Día 10 (Pruebas Campo)</option><option value="Día 15">Día 15 (Cierre Piloto)</option></select>
+  <input id="metrica" placeholder="Logro (ej. 12 sacos QR / 3 alertas)">
+</div>
+<textarea id="nota" rows="2" placeholder="Observación real del equipo funcionando en terreno..."></textarea>
+<input type="file" id="fotoCampo" accept="image/*" capture="environment">
+<button onclick="guardarEvidencia()">📸 Guardar Evidencia del Día</button>
+</div>
+<div class="c"><b>2. Informe Certificado de Resultados Reales (Nueva Loja / Amazonía)</b>
+<div id="resumenLugar" style="font-size:13px;color:#38bdf8;margin:6px 0"></div>
+<div id="listaEv"></div>
+<button class="no-print" onclick="window.print()" style="background:#059669;margin-top:12px">📄 Imprimir / Guardar Informe PDF de Resultados</button>
+</div>
+
+<script>
+let evs = JSON.parse(localStorage.getItem('piloto_15d') || '[]');
+function render(){
+  if(evs.length) resumenLugar.textContent = "📍 Sitio Piloto: " + evs.lugar + " | Registros: " + evs.length;
+  listaEv.innerHTML = evs.map((x,i)=>`<div class="ev">
+    <b>${x.dia}</b> — <span style="color:#34d399">${x.met}</span>
+    <b class="no-print" style="float:right;color:#f87171;cursor:pointer" onclick="borrar(${i})">✕</b>
+    <p style="margin:4px 0">${x.nota}</p>
+    ${x.img ? `<img src="${x.img}" alt="Evidencia campo">` : ''}
+  </div>`).join('') || "<small>Aún no hay evidencias registradas. Toma una foto del equipo en campo.</small>";
+}
+function guardarEvidencia(){
+  const l = lugar.value.trim() || "Finca / Taller Piloto Nueva Loja";
+  const d = diaNum.value, m = metrica.value.trim() || "Operación estable 100% offline";
+  const n = nota.value.trim() || "Equipo funcionando sin fallos.";
+  const f = fotoCampo.files;
+  if(!f){
+    evs.push({lugar:l, dia:d, met:m, nota:n, img:""});
+    localStorage.setItem('piloto_15d', JSON.stringify(evs));
+    nota.value=""; metrica.value=""; render(); return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    const w = 360, h = Math.round(img.height * (360 / img.width));
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    evs.push({lugar:l, dia:d, met:m, nota:n, img:cv.toDataURL('image/jpeg', 0.65)});
+    localStorage.setItem('piloto_15d', JSON.stringify(evs));
+    nota.value=""; metrica.value=""; fotoCampo.value=""; render();
+  };
+  img.src = URL.createObjectURL(f);
+}
+function borrar(i){ evs.splice(i,1); localStorage.setItem('piloto_15d', JSON.stringify(evs)); render(); }
+render();
+</script></body></html>

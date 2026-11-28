@@ -114,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         <a href="/radar" style="background:#ea580c">✈️ Radar ADS-B 1090</a>
         </div></div>
         <div class="c"><b>📤 Exportar & Enviar</b><div class="g" style="margin-top:8px">
+        <a href="/piloto15" style="background:#0d9488">📋 Piloto 15 Días</a>
         <a href="/simulador_video" style="background:#9333ea">▶️ Video Demo Auto</a>
         <a href="/demo60" style="background:#e11d48">🎬 Demo Video 60s</a>
         <a href="/folleto" style="background:#059669">📄 Ficha Ventas PDF</a>
