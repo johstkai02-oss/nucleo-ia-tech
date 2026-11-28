@@ -231,3 +231,9 @@ async function descargarConPin(){
   }catch(e){ alert("⚠️ Conecta primero el servidor local (localhost:8090) para validar PIN."); }
 }
 </script>
+<script>
+window.addEventListener("pagehide", () => {
+  origen = null; lotes = []; rutas = []; estaciones = []; window.telemetriaPrivada = [];
+  if (typeof limpiarMapa === "function") limpiarMapa();
+});
+</script>

@@ -11,3 +11,8 @@ kit_cliente.json
 *.geojson
 datos_campo_privados/
 boveda_pin.py
+*.geojson
+*.enc
+*.db
+datos_campo_privados/
+boveda_pin.py
