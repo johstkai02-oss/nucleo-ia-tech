@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centro Campo Pro</title><style>
+body{font-family:system-ui;background:#0f172a;color:#fff;padding:15px;max-width:520px;margin:auto}
+.c{background:#1e293b;padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid #334155}
+input,select,button{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box}
+button{background:#0284c7;border:none;font-weight:bold;cursor:pointer}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;font-size:14px}
+</style></head><body><h2>🛰️ Centro Campo Pro</h2>
+
+<div class="c"><b>📦 Control de Inventario</b>
+<input id="pNom" placeholder="Producto / Equipo (ej. Nodo LoRa, Cacao kg)">
+<div style="display:flex;gap:6px"><input id="pCant" type="number" placeholder="Cant."><input id="pUsd" type="number" placeholder="Precio $"></div>
+<button onclick="addInv()">+ Agregar al Inventario</button>
+<div id="listaInv" style="margin-top:8px"></div></div>
+
+<div class="c"><b>📡 Calculadora Enlace RF / LoRa</b>
+<div style="display:flex;gap:6px">
+<input id="rfKm" type="number" value="5" placeholder="Distancia (km)">
+<select id="rfMhz"><option value="915">LoRa 915 MHz</option><option value="433">UHF 433 MHz</option><option value="144">VHF 144 MHz</option><option value="2400">WiFi 2.4 GHz</option></select>
+</div><button onclick="calcRF()" style="background:#0d9488">Calcular Pérdida y Viabilidad</button>
+<p id="resRF" style="color:#34d399;font-size:14px;margin-bottom:0"></p></div>
+
+<div class="c"><b>📹 Cámara IP / ESP32-CAM & Sensores</b>
+<input id="camUrl" value="http://192.168.4" placeholder="URL Stream ESP32-CAM">
+<button onclick="verCam()" style="background:#7c3aed">Conectar Vista en Vivo</button>
+<img id="visorCam" style="width:100%;border-radius:8px;margin-top:8px;display:none" alt="Sin señal de cámara local">
+</div>
+
+<script>
+let inv=JSON.parse(localStorage.getItem('inv_nucleo')||'[]');
+function renderInv(){
+  let tot=0;
+  document.getElementById('listaInv').innerHTML=inv.map((x,i)=>{
+    tot+=x.c*x.u;
+    return `<div class="item"><span>${x.n} (<b>${x.c}</b>)</span><span>$${(x.c*x.u).toFixed(2)} <b style="color:#f87171;margin-left:8px" onclick="delInv(${i})">✕</b></span></div>`;
+  }).join('')+`<p style="text-align:right;color:#34d399;margin:6px 0 0">Total: <b>$${tot.toFixed(2)}</b></p>`;
+}
+function addInv(){
+  let n=pNom.value.trim(),c=parseFloat(pCant.value)||0,u=parseFloat(pUsd.value)||0;
+  if(!n||c<=0)return;
+  inv.push({n,c,u});localStorage.setItem('inv_nucleo',JSON.stringify(inv));
+  pNom.value='';pCant.value='';pUsd.value='';renderInv();
+}
+function delInv(i){inv.splice(i,1);localStorage.setItem('inv_nucleo',JSON.stringify(inv));renderInv();}
+function calcRF(){
+  let d=parseFloat(rfKm.value)||1,f=parseFloat(rfMhz.value);
+  let fspl=(20*Math.log10(d)+20*Math.log10(f)+32.44).toFixed(1);
+  let ok=fspl<135?"✅ Enlace VIABLE con antena estándar":"⚠️ Requiere antena direccional Yagi/alta ganancia";
+  resRF.innerHTML=`Pérdida espacio libre: <b>${fspl} dB</b><br>${ok}`;
+}
+function verCam(){visorCam.src=camUrl.value;visorCam.style.display='block';}
+renderInv();calcRF();
+</script></body></html>

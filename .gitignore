@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+respaldos/*.tar.gz
+respaldos/*.tar
+reportes/*.csv
+reportes/*.txt
+*.db
+.DS_Store
+config_privada.json
