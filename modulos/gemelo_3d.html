@@ -61,6 +61,7 @@ function bucle(){
   setTimeout(()=>requestAnimationFrame(bucle),40);
 }
 bucle();
+</script>
 <script>
 async function activarMatriz(){
   if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function') try{await DeviceOrientationEvent.requestPermission();}catch(e){}
@@ -68,9 +69,9 @@ async function activarMatriz(){
   navigator.geolocation.watchPosition(p=>{ if(p.coords.altitude!==null) altZ=p.coords.altitude; },()=>{},{enableHighAccuracy:true});
   try{
     const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true});
-    vid=document.createElement('video'); vid.autoplay=true; vid.playsInline=true; vid.muted=true; vid.srcObject=st;
+    vid=document.createElement('video'); vid.autoplay=true; vid.playsInline=true; vid.muted=true; vid.srcObject=st; await vid.play();
     cajaVisor.insertBefore(vid,cv);
-    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const ac=new (window.AudioContext||window.webkitAudioContext)(); await ac.resume();
     const an=ac.createAnalyser(); an.fftSize=32;
     ac.createMediaStreamSource(st).connect(an);
     setInterval(()=>{
