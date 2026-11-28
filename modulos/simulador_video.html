@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presentación Animada 60s</title><style>
+body{margin:0;background:#090d16;color:#fff;font-family:system-ui;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px;box-sizing:border-box}
+.phone{width:100%;max-width:390px;background:#0f172a;border:3px solid #334155;border-radius:28px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.7)}
+.status{display:flex;justify-content:space-between;font-size:12px;color:#38bdf8;margin-bottom:10px;font-weight:bold}
+.bar{height:6px;background:#1e293b;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.fill{height:100%;background:linear-gradient(90deg,#0284c7,#10b981);width:0%;transition:width 0.5s linear}
+.card{background:#1e293b;border-radius:14px;padding:14px;border:1px solid #334155;min-height:230px;animation:fade 0.4s}
+@keyframes fade{from{opacity:0.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:8px}
+.sub{background:#020617;border-left:3px solid #10b981;padding:10px;border-radius:8px;font-size:13px;margin-top:12px;color:#e2e8f0;line-height:1.4}
+button{width:100%;padding:12px;margin-top:12px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}
+</style></head><body><div class="phone">
+<div class="status"><span>✈️ MODO AVIÓN (0 DATOS)</span><span id="timer">00:00 / 01:00</span></div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="card" id="escena"></div>
+<div class="sub" id="subtitulo">Iniciando demostración autónoma...</div>
+<button onclick="iniciar()">🔄 Reiniciar Presentación (60s)</button>
+</div>
+<script>
+const guion=[
+  {t:0, tag:"🌿 1/4 EDGE AI OFFLINE", col:"#16a34a",
+   html:"<h3>Diagnóstico Visual en Cacao</h3><p>📸 Muestra capturada: <b>Mazorca Finca El Aguarico</b></p><p>🟢 Tejido Sano: <b>78.4%</b> | ⚪ Micelio: <b>16.2%</b></p><p style='color:#fbbf24'>🚨 <b>Alerta Moniliasis Temprana:</b> Realizar poda sanitaria local.</p>",
+   sub:"00:00 - En Modo Avión y sin internet, la IA analiza la foto en 1 segundo y detecta hongos antes de que dañen la cosecha."},
+  {t:15, tag:"🏷️ 2/4 PASAPORTE QR & AGROPAY", col:"#059669",
+   html:"<h3>Certificado Comercio Justo</h3><p>🍫 <b>Saco Cacao Fino (50 kg)</b> | Secado: <b>42.5°C</b></p><p>🔐 Firma: <code>AGROQR-8F92A.VALIDA</code></p><p style='color:#34d399'>💵 Abono Comunal: <b>+$145.00 USD</b> (Socio #04)</p>",
+   sub:"00:15 - Genera un QR cifrado inalterable por saco y acredita el pago justo en la billetera comunal sin depender de bancos."},
+  {t:30, tag:"📻 3/4 RED MALLA LORA 915 MHz", col:"#0284c7",
+   html:"<h3>Comunicación Fluvial & Emergencia</h3><p>📡 Enlace: <b>Recinto Río Aguarico &rarr; Base Central</b></p><p style='background:#0f172a;padding:8px;border-radius:8px'>🌊 <i>'ALERTA: Crecida de río detectada aguas arriba, asegurar embarcaciones.'</i></p><p>✅ Entregado vía Radio LoRa (Alcance 12 km)</p>",
+   sub:"00:30 - Envía alertas críticas entre ríos, fincas aisladas y brigadas técnicas cuando no existe cobertura celular."},
+  {t:45, tag:"☀️ 4/4 MICRORRED SOLAR & RIEGO", col:"#d97706",
+   html:"<h3>Automatización Energética y Riego</h3><p>🔋 Batería: <b>12.1V (42%)</b> | ☀️ Panel: <b>1.2V (Noche)</b></p><p>⚡ Cargas no esenciales: <b>APAGADAS (Ahorro)</b></p><p style='color:#38bdf8'>💧 Humedad 49% &rarr; <b>Relé Riego ACTIVO (10 min)</b></p>",
+   sub:"00:45 - Al caer la noche ahorra batería automáticamente y abre el riego 10 minutos sin intervención humana."}
+];
+let iv, s=0;
+function iniciar(){
+  clearInterval(iv); s=0; mostrar(0);
+  iv=setInterval(()=>{
+    s++;
+    if(s<=60){
+      timer.textContent=`00:${s<10?'0'+s:s} / 01:00`;
+      fill.style.width=(s/60*100)+"%";
+      if(s===15) mostrar(1);
+      if(s===30) mostrar(2);
+      if(s===45) mostrar(3);
+    } else {
+      clearInterval(iv);
+      subtitulo.innerHTML="✅ <b>Fin de la presentación.</b> Todo el ecosistema funciona 100% offline en tu iPhone o Raspberry Pi.";
+    }
+  },1000);
+}
+function mostrar(i){
+  const g=guion[i];
+  escena.innerHTML=`<span class="tag" style="background:${g.col}">${g.tag}</span>${g.html}`;
+  subtitulo.textContent=g.sub;
+}
+iniciar();
+</script></body></html>
