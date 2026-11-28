@@ -20,3 +20,4 @@ Unifica pagos offline (AgroPay/LoRa), diagnóstico agrícola/técnico, herramien
 3. Inicia todo el sistema con una sola palabra:
    `nucleo`
 4. Abre **`http://localhost:8090`** en tu navegador e instálalo en la pantalla de inicio.
+- `firmware/esp32_gateway_malla.ino`: Firmware Arduino para placa ESP32 LoRa 915 MHz (AP WiFi `NODO_MALLA_LORA` -> `192.168.4.1/paquetes`).
