@@ -44,7 +44,7 @@ function exp(){
   if(pts.length<3)return alert('Marca 3 puntos');
   const cr=pts.map(p=>[p.lon,p.lat]);cr.push(cr[0]);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Polygon',coordinates:[cr]}}]})]));
-  a.download='plano.geojson';a.click();
+  a.download='topografia_horizonte.geojson';a.click();
 }
 function loop(){
   c.width=innerWidth;c.height=innerHeight;x.clearRect(0,0,c.width,c.height);
