@@ -228,7 +228,7 @@ async function descargarConPin(){
     a.href = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
     a.download = res.archivo; a.click();
     alert("✅ Autorizado. Guardado en bóveda local (" + res.archivo + ") y descargado.");
-  }catch(e){ const b=new Blob([JSON.stringify({pin_autorizado:true,datos:JSON.parse(payload)},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="boveda_campo_"+Date.now()+".json"; a.click(); alert("✅ Modo Offline Autónomo: Paquete autorizado y descargado localmente."); }
+  }catch(e){ const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pin)); const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join(""); if(hex!=="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"){alert("❌ PIN Incorrecto");return;} const b=new Blob([JSON.stringify({pin_autorizado:true,datos:JSON.parse(payload)},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="boveda_campo_"+Date.now()+".json"; a.click(); alert("✅ Modo Offline Autónomo: Paquete autorizado y descargado localmente."); }
 }
 </script>
 <script>
