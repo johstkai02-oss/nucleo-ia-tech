@@ -1,14 +1,18 @@
-const CACHE = "nucleo-v2";
+const CACHE = "nucleo-v3";
 const ARCHIVOS = [
   './',
   './index.html',
   './manifest.json',
-  './modulos/mapeo_superficie.html',
-  './modulos/simulador_video.html',
-  './modulos/folleto_comercial.html',
+  './modulos/campo_pro.html',
+  './modulos/demo_60s.html',
   './modulos/edge_agro_ai.html',
-  './modulos/trazabilidad_qr.html',
+  './modulos/folleto_comercial.html',
+  './modulos/gemelo_3d.html',
+  './modulos/mapeo_superficie.html',
   './modulos/piloto_15dias.html',
+  './modulos/plano_horizonte.html',
+  './modulos/simulador_video.html',
+  './modulos/trazabilidad_qr.html',
   './lib/qr_gen.js',
   './lib/qr_scan.js'
 ];
